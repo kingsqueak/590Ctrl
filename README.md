@@ -9,9 +9,19 @@ The earlier **TS-590S** is supported since 0.17.2 and needs firmware 2.00 or
 newer. It has no TX tune power and no Morse decoder of its own, so DeepCW
 does the decoding.
 
-![590Ctrl with the tabs below the operating controls](docs/main-0.17.png)
+![590Ctrl with the tabs below the operating controls](docs/main-0.18.png)
 
-Version 0.17.4 · Licensed under the [GPL-3.0](LICENSE).
+Version 0.18.0 · Licensed under the [GPL-3.0](LICENSE).
+
+## New in 0.18: voice messages and CW macros
+
+![The keyer row in CW, with the first macro being sent](docs/keyer-0.18.png)
+
+A row of six buttons above the tabs sends recorded voice messages, or CW
+macros when the radio is in CW or CW-R. The labels are yours, ⌘1 to ⌘6
+(Ctrl+1 to Ctrl+6 on Linux and Windows) press them, and **LISTEN** plays a
+message on the computer's speakers without transmitting. Click an empty button
+to set it up, or right-click any button to change it.
 
 ## New in 0.17: an advanced CW decoder and a tuning display
 
@@ -51,7 +61,7 @@ ONNX Runtime no longer comes for them. The model is from [deepcw-engine](https:/
 
 Tabs beside the controls:
 
-![590Ctrl with the tabs beside the operating controls](docs/side-0.17.png)
+![590Ctrl with the tabs beside the operating controls](docs/side-0.18.png)
 
 Tabs hidden, in the light appearance:
 
@@ -87,6 +97,16 @@ Tabs hidden, in the light appearance:
 - Transmit audio filter low/high cut for SSB/AM and SSB-DATA (Setup tab)
 - SEND (latching), TX TUNE (latching tune carrier at tune power) and a momentary TX
   button. The app always releases transmit before disconnecting or quitting.
+
+**Voice messages and CW macros**
+- Six buttons above the tabs, with your own labels, that follow the mode: CW
+  macros in CW and CW-R, recorded voice messages in the other modes. Empty
+  buttons are dashed; the one being sent is red. Right-click to set one up.
+- ⌘1 to ⌘6 (Ctrl+1 to Ctrl+6 on Linux and Windows) send them; again to stop
+- Voice messages are recorded from the computer's microphone and transmitted
+  through the radio's USB audio with DATA SEND (LSB, USB, FM and AM; menu 069,
+  or 063 on a TS-590S, set to USB)
+- **LISTEN** plays them on the computer's speakers without transmitting
 
 **CW** tab
 - Keyer speed, pitch, break-in on/off with its delay (or full break-in), and
@@ -210,9 +230,9 @@ what you find.
 
 ## Installing on macOS
 
-Download `590Ctrl-0.17.4.dmg` from the
+Download `590Ctrl-0.18.0.dmg` from the
 [Releases](https://github.com/kingsqueak/590Ctrl/releases) page, open it, and
-drag **590Ctrl-0.17.4** to **Applications**. The app's name carries its version;
+drag **590Ctrl-0.18.0** to **Applications**. The app's name carries its version;
 delete the older copy (0.10 was plain `590Ctrl.app`) once the new
 one runs. Settings are kept. It runs on macOS 26.0 or later, on both
 Apple silicon and Intel Macs.
@@ -222,7 +242,7 @@ once, then go to **System Settings → Privacy & Security** and click **Open
 Anyway**. Alternatively, run:
 
 ```sh
-xattr -dr com.apple.quarantine /Applications/590Ctrl-0.17.4.app
+xattr -dr com.apple.quarantine /Applications/590Ctrl-0.18.0.app
 ```
 
 ## Installing on Ubuntu
@@ -231,11 +251,11 @@ Packages for Ubuntu 26.04 LTS are on the
 [Releases](https://github.com/kingsqueak/590Ctrl/releases) page. They use
 that release's Qt 6, which apt installs with the package.
 
-- `590ctrl_0.17.4-1_amd64.deb` for Intel and AMD PCs
-- `590ctrl_0.17.4-1_arm64.deb` for arm64
+- `590ctrl_0.18.0-1_amd64.deb` for Intel and AMD PCs
+- `590ctrl_0.18.0-1_arm64.deb` for arm64
 
 ```sh
-sudo apt install ./590ctrl_0.17.4-1_amd64.deb
+sudo apt install ./590ctrl_0.18.0-1_amd64.deb
 ```
 
 The account that operates the radio needs to be in the `dialout` group.

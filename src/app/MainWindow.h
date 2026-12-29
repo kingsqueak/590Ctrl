@@ -7,6 +7,7 @@
 #include "Qrz.h"
 #include "Radio.h"
 #include "RadioAudio.h"
+#include "VoiceKeyer.h"
 #include "TciServer.h"
 #include "UpdateChecker.h"
 
@@ -34,6 +35,7 @@ class QTextBrowser;
 class CwSpectrum;
 class EqualizerPanel;
 class FrequencyDisplay;
+class KeyerPanel;
 class MiniWindow;
 class PowerButton;
 class SMeter;
@@ -68,6 +70,7 @@ private:
     QWidget *createVfoPanel();
     QWidget *createBandModeRow();
     QWidget *createOperatePanels();
+    QWidget *createKeyerRow();   // voice messages or CW macros, by mode
     QWidget *createReceivePanel();
     QWidget *createFilterPanel();
     QWidget *createTransmitPanel();
@@ -307,6 +310,8 @@ private:
     QAction *m_sideAction = nullptr;
     ts590::RadioAudio m_radioAudio;   // before m_tci, which uses it
     ts590::TciServer m_tci{&m_radio};
+    std::unique_ptr<ts590::VoiceKeyer> m_voiceKeyer;   // after m_radioAudio, which it uses
+    KeyerPanel *m_keyerPanel = nullptr;
 
     // Update note to the right of the Mini button: a link to the newer
     // release and a close button that hides it until the next version.

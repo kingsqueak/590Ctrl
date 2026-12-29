@@ -61,6 +61,7 @@ struct MenuNumbers {
     int cwPitch = -1;             // CW pitch / sidetone, 0..14 (two-digit value)
     int txEq = -1;                // equalizer curve for the mode in use, as EqCurve
     int rxEq = -1;
+    int dataModulation = -1;      // DATA SEND's audio: 0 = ACC2, 1 = USB
 };
 MenuNumbers menuNumbersFor(int modelId);
 // The EQ command came to the TS-590S with firmware 2.00; before that the
@@ -181,6 +182,8 @@ QByteArray cwText(QStringView text);
 // can. The radio doesn't key the padding spaces at the end of a command, so
 // a word gap that falls on a boundary starts the next piece instead.
 QList<QByteArray> splitCwText(const QByteArray &text);
+// How long cwText output takes to key at `wpm` (PARIS timing), in ms.
+int cwDurationMs(const QByteArray &text, int wpm);
 
 // Transmit audio filters, set through EX menus as an index into a table.
 enum class TxFilter : int { SsbLowCut = 0, SsbHighCut = 1, SsbDataLowCut = 2, SsbDataHighCut = 3 };

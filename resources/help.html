@@ -22,6 +22,7 @@ short description of it.</p>
 <a href="#receive">Receive</a> ·
 <a href="#filter">Filter and notch</a> ·
 <a href="#transmit">Transmit</a> ·
+<a href="#keyer">Voice messages and CW macros</a> ·
 <a href="#cw">CW tab</a> ·
 <a href="#qrz">QRZ tab</a> ·
 <a href="#eq">Equalizer tab</a> ·
@@ -142,6 +143,37 @@ for its output level, and again to turn it off.</li>
 </ul>
 <p>Tune power, carrier level, VOX delay and the transmit audio filter are on the <a href="#setup">Setup
 tab</a>.</p>
+
+<a name="keyer"></a>
+<h2>Voice messages and CW macros</h2>
+<p>The row of six buttons above the tabs follows the radio's mode: CW macros in CW and CW-R, recorded voice
+messages in every other mode. A dashed button is empty; one with a green edge has something assigned.</p>
+<ul>
+<li><b>To set one up:</b> click an empty button, or right-click any button and choose <b>Set Up…</b>. Give it a
+label of your own, then record the message or type the macro.</li>
+<li><b>To send it:</b> click it, or press ⌘1 to ⌘6 (Ctrl+1 to Ctrl+6 on Linux and Windows). It's red while it's
+being sent. Click or press again to stop.</li>
+<li><b>VOICE ⇄ / CW ⇄</b> at the left shows the other set, so you can set it up without changing mode. The shortcuts
+work on the set showing.</li>
+</ul>
+<h3>Voice messages</h3>
+<ul>
+<li><b>Recording:</b> up to 60 seconds, from the microphone you choose. The silence before and after is cut and the
+loudness evened out.</li>
+<li><b>Listening without transmitting:</b> turn on <b>LISTEN</b> at the end of the row and the buttons play on the
+computer's speakers instead. Or right-click a button and choose <b>Listen (No Transmit)</b>.</li>
+<li><b>Transmitting:</b> in LSB, USB, FM and AM. 590Ctrl keys the radio with DATA SEND, plays the message into its
+USB audio and unkeys. The microphone is off meanwhile. The DATA modulation line, menu 069 (063 on a TS-590S),
+must be set to USB.</li>
+<li><b>Transmit level:</b> in the set-up window, the same for all six. Set it, with <b>USB in</b> on the Setup tab,
+so the ALC meter stays within its zone.</li>
+<li><b>Taking over:</b> pressing TX or SEND during a message ends the message and leaves you transmitting with
+the microphone.</li>
+</ul>
+<h3>CW macros</h3>
+<p>The radio keys the text at the <b>Speed</b> on the CW tab, and transmits it if <b>BREAK-IN</b> is on; with it off
+you only hear the sidetone. A second macro pressed while one is being sent follows it. The characters and
+prosigns are those of <a href="#cw">keyboard CW</a>.</p>
 
 <a name="cw"></a>
 <h2>CW tab</h2>
@@ -329,6 +361,7 @@ Updates…</b> asks now. Nothing is downloaded or installed for you.</li>
 <tr><th>macOS</th><th>Linux and Windows</th><th></th></tr>
 <tr><td>⌘⇧M</td><td>Ctrl+Shift+M</td><td>Mini window, and back</td></tr>
 <tr><td>⌘⇧T</td><td>Ctrl+Shift+T</td><td>Show or hide the tabs</td></tr>
+<tr><td>⌘1 to ⌘6</td><td>Ctrl+1 to Ctrl+6</td><td>Send or stop voice message or CW macro 1 to 6</td></tr>
 <tr><td>⌘?</td><td>F1</td><td>This help</td></tr>
 <tr><td>Enter</td><td>Enter</td><td>In the CW line: send. In the QRZ callsign: look up</td></tr>
 </table>
@@ -352,6 +385,7 @@ off the radio's reports. 590Ctrl switches them back on and says so; let that pro
 <li><b>The tuning display is flat:</b> raise <b>USB out</b> under Computer audio on the Setup tab, and check
 MUTE is off.</li>
 <li><b>DeepCW prints nothing:</b> set the pitch to 400 Hz or more, and give it a few seconds.</li>
+<li><b>A voice message transmits with no power:</b> raise its transmit level, or <b>USB in</b> on the Setup tab.</li>
 <li><b>A TCI program says the radio is off:</b> connect 590Ctrl to the radio first.</li>
 <li><b>A control is greyed out:</b> the radio doesn't offer it in the current mode, or isn't connected.</li>
 </ul>

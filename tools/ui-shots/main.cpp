@@ -7,13 +7,17 @@
 
 #include "AppStyle.h"
 #include "CwSpectrum.h"
+#include "KeyerDialogs.h"
 #include "MainWindow.h"
+#include "VoiceMessage.h"
 
 #include <QApplication>
 #include <QDir>
 #include <QEventLoop>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QPushButton>
+#include <QTest>
 #include <QTextBrowser>
 #include <QTimer>
 
@@ -50,6 +54,23 @@ int main(int argc, char *argv[])
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, out.absoluteFilePath(QStringLiteral("settings")));
     QDir(out.absoluteFilePath(QStringLiteral("settings"))).removeRecursively();
+
+    // Some of the keyer row's buttons set up, some not.
+    {
+        QSettings settings;
+        settings.setValue(QStringLiteral("cwMacros/1/label"), QStringLiteral("CQ"));
+        settings.setValue(QStringLiteral("cwMacros/1/text"), QStringLiteral("CQ CQ CQ DE K1ABC K1ABC K"));
+        settings.setValue(QStringLiteral("cwMacros/2/label"), QStringLiteral("Report"));
+        settings.setValue(QStringLiteral("cwMacros/2/text"), QStringLiteral("UR 5NN 5NN"));
+        settings.setValue(QStringLiteral("cwMacros/3/text"), QStringLiteral("TU 73 DE K1ABC _"));
+        settings.setValue(QStringLiteral("voiceMessages/1/label"), QStringLiteral("CQ"));
+        settings.setValue(QStringLiteral("voiceMessages/2/label"), QStringLiteral("CQ Contest"));
+        settings.setValue(QStringLiteral("voiceMessages/3/label"), QStringLiteral("Thanks & 73"));
+        const QDir voice(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/voice"));
+        voice.mkpath(QStringLiteral("."));
+        for (int i = 1; i <= 3; ++i)
+            ts590::voice::save(voice.filePath(QStringLiteral("message-%1.wav").arg(i)), QList<float>(96'000, 0.1f));
+    }
 
     applySavedAppearance();
 
@@ -90,6 +111,26 @@ int main(int argc, char *argv[])
             window.setTabsVisible(false);
             shot(prefix + QStringLiteral("-no-tabs"));
         }
+        // In CW the keyer row turns to the macros; the first is being sent.
+        window.setArrangement(MainWindow::Arrangement::Below);
+        window.setTabsVisible(true);
+        for (QPushButton *button : window.findChildren<QPushButton *>()) {
+            if (button->text() == QLatin1String("CW"))
+                button->click();
+        }
+        wait(500);
+        window.activateWindow();
+        QTest::keyClick(&window, Qt::Key_1, Qt::ControlModifier);
+        shot(QStringLiteral("below-cw-macros"));
+        VoiceDialog voiceDialog(2, QStringLiteral("CQ Contest"), QList<float>(96'000, 0.1f), &window);
+        voiceDialog.show();
+        wait(150);
+        voiceDialog.grab().save(out.absoluteFilePath(QStringLiteral("voice-dialog-%1.png").arg(scheme)));
+        CwMacroDialog cwDialog(1, QStringLiteral("CQ"), QStringLiteral("CQ CQ CQ DE K1ABC K1ABC K"), 20, &window);
+        cwDialog.show();
+        wait(150);
+        cwDialog.grab().save(out.absoluteFilePath(QStringLiteral("cw-dialog-%1.png").arg(scheme)));
+
         wait(150);
         window.miniWindow()->grab().save(out.absoluteFilePath(QStringLiteral("mini-%1.png").arg(scheme)));
         window.showHelp();

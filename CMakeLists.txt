@@ -29,6 +29,9 @@ qt_add_library(ts590core STATIC
     src/core/Qrz.h src/core/Qrz.cpp
     src/core/TciServer.h src/core/TciServer.cpp
     src/core/Resampler.h src/core/Resampler.cpp
+    src/core/PcmFormat.h src/core/PcmFormat.cpp
+    src/core/VoiceMessage.h src/core/VoiceMessage.cpp
+    src/core/VoiceKeyer.h src/core/VoiceKeyer.cpp
     src/core/RadioAudio.h src/core/RadioAudio.cpp
     src/core/UpdateChecker.h src/core/UpdateChecker.cpp
     src/core/CwWordFormer.h src/core/CwWordFormer.cpp
@@ -75,6 +78,9 @@ set(APP_SOURCES
     src/app/MiniWindow.h src/app/MiniWindow.cpp
     src/app/PowerButton.h src/app/PowerButton.cpp
     src/app/CwSpectrum.h src/app/CwSpectrum.cpp
+    src/app/KeyerPanel.h src/app/KeyerPanel.cpp
+    src/app/KeyerDialogs.h src/app/KeyerDialogs.cpp
+    src/app/LocalAudio.h src/app/LocalAudio.cpp
     src/app/AppStyle.h src/app/AppStyle.cpp
 )
 qt_add_executable(590Ctrl
@@ -133,7 +139,7 @@ install(SCRIPT ${deploy_script})
 
 if(BUILD_TESTING)
     set(TESTS tst_catcodec tst_catlink tst_radio tst_eqpresets tst_qrz tst_tciserver tst_resampler tst_updatechecker
-        tst_cwwordformer tst_audiospectrum)
+        tst_cwwordformer tst_audiospectrum tst_voicekeyer)
     if(DEEPCW)
         list(APPEND TESTS tst_deepcw)
     endif()
@@ -154,11 +160,21 @@ if(BUILD_TESTING)
         set_tests_properties(tst_deepcw PROPERTIES ENVIRONMENT "CTRL590_DEEPCW_DIR=${DEEPCW_TEST_DIR}")
     endif()
 
+    # The keyer row's widgets, without a screen or a sound card.
+    qt_add_executable(tst_keyerpanel tests/tst_keyerpanel.cpp
+        src/app/KeyerPanel.h src/app/KeyerPanel.cpp
+        src/app/KeyerDialogs.h src/app/KeyerDialogs.cpp
+        src/app/LocalAudio.h src/app/LocalAudio.cpp)
+    target_include_directories(tst_keyerpanel PRIVATE src/app)
+    target_link_libraries(tst_keyerpanel PRIVATE ts590core Qt6::Widgets Qt6::Multimedia Qt6::Test)
+    add_test(NAME tst_keyerpanel COMMAND tst_keyerpanel)
+    set_tests_properties(tst_keyerpanel PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
     # Renders the main window to PNG files without a radio or a screen, on
     # the simulator and with throwaway settings. See tools/ui-shots/README.md.
     qt_add_executable(ui-shots tools/ui-shots/main.cpp ${APP_SOURCES})
     target_include_directories(ui-shots PRIVATE src/app)
-    target_link_libraries(ui-shots PRIVATE ts590core Qt6::Widgets Qt6::Multimedia)
+    target_link_libraries(ui-shots PRIVATE ts590core Qt6::Widgets Qt6::Multimedia Qt6::Test)
     target_compile_definitions(ui-shots PRIVATE PROJECT_VERSION="${PROJECT_VERSION}")
     qt_add_resources(ui-shots "help" PREFIX "/" BASE resources FILES resources/help.html)
 endif()

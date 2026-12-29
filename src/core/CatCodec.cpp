@@ -1,5 +1,7 @@
 #include "CatCodec.h"
 
+#include <QHash>
+
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -81,9 +83,9 @@ MenuNumbers menuNumbersFor(int modelId)
 {
     if (modelId == kModelTs590S) {
         // The S has no HI/LO vs WIDTH/SHIFT menus (SSB is always HI/LO).
-        return {-1, -1, 64, 65, 48, {25, 26, 27, 28}, 34, 30, 31};
+        return {-1, -1, 64, 65, 48, {25, 26, 27, 28}, 34, 30, 31, 63};
     }
-    return {28, 29, 71, 72, 54, {31, 32, 33, 34}, 40, 36, 37};
+    return {28, 29, 71, 72, 54, {31, 32, 33, 34}, 40, 36, 37, 69};
 }
 
 bool eqCommandSupported(int modelId, const QString &firmware)
@@ -268,6 +270,32 @@ QList<QByteArray> splitCwText(const QByteArray &text)
         start += length;
     }
     return pieces;
+}
+
+int cwDurationMs(const QByteArray &text, int wpm)
+{
+    static const QHash<char, const char *> codes = {
+        {'A', ".-"},      {'B', "-..."},    {'C', "-.-."},    {'D', "-.."},     {'E', "."},       {'F', "..-."},
+        {'G', "--."},     {'H', "...."},    {'I', ".."},      {'J', ".---"},    {'K', "-.-"},     {'L', ".-.."},
+        {'M', "--"},      {'N', "-."},      {'O', "---"},     {'P', ".--."},    {'Q', "--.-"},    {'R', ".-."},
+        {'S', "..."},     {'T', "-"},       {'U', "..-"},     {'V', "...-"},    {'W', ".--"},     {'X', "-..-"},
+        {'Y', "-.--"},    {'Z', "--.."},    {'0', "-----"},   {'1', ".----"},   {'2', "..---"},   {'3', "...--"},
+        {'4', "....-"},   {'5', "....."},   {'6', "-...."},   {'7', "--..."},   {'8', "---.."},   {'9', "----."},
+        {'\'', ".----."}, {'"', ".-..-."},  {'(', "-.--."},   {')', "-.--.-"},  {'*', "-..-"},    {'+', ".-.-."},
+        {',', "--..--"},  {'-', "-....-"},  {'.', ".-.-.-"},  {'/', "-..-."},   {':', "---..."},  {'=', "-...-"},
+        {'?', "..--.."},  {'@', ".--.-."},  {'[', "-...-"},   {']', "-.--."},   {'<', ".-..."},   {'>', "...-.-"},
+        {'_', ".-.-."},   {'\\', "-...-.-"}, {'#', "........"}, {'%', "...-."}};
+    int units = 0;
+    for (char c : text) {
+        if (c == ' ') {
+            units += 4;   // on top of the 3 after the last character
+            continue;
+        }
+        for (const char *p = codes.value(c, ""); *p; ++p)
+            units += (*p == '-' ? 3 : 1) + 1;
+        units += 2;       // with the element's own gap, 3 between characters
+    }
+    return units * 1200 / std::max(wpm, 1);
 }
 
 bool noiseBlankerSupported(Mode mode)

@@ -909,6 +909,7 @@ void Radio::handleRejected(const QByteArray &command, char code)
     if (command.startsWith("KY ")) {
         m_cwQueue.clear();
         emit cwQueueChanged(0);
+        emit cwStopped();
         emit message(tr("The radio rejected the CW text (keyboard CW works in CW mode only)."));
         return;
     }
@@ -1320,6 +1321,7 @@ void Radio::stopCw()
     m_cwQueue.clear();
     m_cwTimer.stop();
     emit cwQueueChanged(0);
+    emit cwStopped();
     if (m_state == State::Connected)
         m_link.send(cmd::stopCw());
 }
@@ -1526,6 +1528,7 @@ void Radio::setTransmit(bool on)
 {
     if (m_state != State::Connected && on)
         return;
+    emit transmitRequested(on);
     m_keyed = on;
     // Same key for TX and RX: a quick tap that's still queued collapses to
     // the final state instead of keying up and down.
@@ -1536,6 +1539,7 @@ void Radio::setDataTransmit(bool on)
 {
     if (m_state != State::Connected && on)
         return;
+    emit transmitRequested(on);
     m_keyed = on;
     m_link.send(on ? "TX1;" : "RX;", "TX");
 }
@@ -1544,6 +1548,7 @@ void Radio::setTuneCarrier(bool on)
 {
     if (m_state != State::Connected && on)
         return;
+    emit transmitRequested(on);
     m_keyed = on;
     m_link.send(on ? "TX2;" : "RX;", "TX");
 }

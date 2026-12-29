@@ -258,8 +258,12 @@ signals:
     void morseDecoderChanged();      // on/off or threshold
     void morseDecoded(const QString &text);
     void cwQueueChanged(int pieces);
+    void cwStopped();                // by stopCw, or the radio refused the text
     void sMeterChanged(int dots);
     void transmitChanged(bool transmitting);
+    // This app is about to key (or unkey) the radio, whoever asked: a button,
+    // a TCI client or the voice keyer.
+    void transmitRequested(bool on);
     void txMetersChanged();
     // Slot, layout or values changed.
     void filterChanged();

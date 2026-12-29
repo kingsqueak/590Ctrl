@@ -236,6 +236,18 @@ QPushButton[seg="last"] { border-top-left-radius: 0; border-bottom-left-radius: 
 #txIndicator { border-radius: 4px; padding: 2px 6px; font-weight: bold; color: white; background: @red; }
 #txIndicator:disabled { color: @disabled; background: transparent; border: 1px solid @line; }
 
+QPushButton[keyer] { padding: 4px 6px; }
+QPushButton[keyer="blank"] { background: transparent; border: 1px dashed @mid; color: @dim; }
+QPushButton[keyer="ready"] { border-bottom: 2px solid @green; }
+QPushButton[keyer="sending"] { background: @red; border-color: @red; color: white; font-weight: bold; }
+QPushButton[keyer="listening"] { background: @accent; border-color: @accent; color: white; }
+QPushButton[keyerSet="true"] { background: transparent; border: none; color: @dim; font-weight: bold;
+    font-size: 10px; padding: 3px 2px; text-align: left; }
+QPushButton[keyerSet="true"]:hover { color: @text; }
+#recordButton:checked { background: @red; border-color: @red; color: white; }
+QProgressBar { background: @control; border: none; border-radius: 3px; }
+QProgressBar::chunk { background: @green; border-radius: 3px; }
+
 QLineEdit, QPlainTextEdit, QTableView { background: @base; color: @text; border: 1px solid @line;
     border-radius: 4px; selection-background-color: @accent; selection-color: white; }
 QLineEdit { padding: 2px 4px; }
@@ -257,7 +269,8 @@ QTabBar::tab:hover { color: @text; }
     const std::pair<const char *, const char *> colors[] = {
         {"@window", t.window}, {"@panel", t.panel}, {"@control", t.control}, {"@line", t.line},
         {"@text", t.text},     {"@dim", t.dim},     {"@accent", t.accent},   {"@base", t.base},
-        {"@red", t.red},       {"@disabled", t.disabled}};
+        {"@red", t.red},       {"@green", t.green}, {"@mid", t.mid},
+        {"@disabled", t.disabled}};
     for (const auto &[name, value] : colors)
         sheet.replace(QLatin1String(name), QLatin1String(value));
     return sheet;

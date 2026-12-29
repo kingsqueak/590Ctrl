@@ -6,6 +6,7 @@
 #include "CatMonitor.h"
 #include "CwSpectrum.h"
 #include "EqualizerPanel.h"
+#include "KeyerPanel.h"
 #include "MenuPanel.h"
 #include "MiniWindow.h"
 #include "FrequencyDisplay.h"
@@ -42,6 +43,7 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSettings>
+#include <QShortcut>
 #include <QSlider>
 #include <QSpinBox>
 #include <QStandardPaths>
@@ -275,6 +277,7 @@ MainWindow::MainWindow(QWidget *parent)
     operateLayout->addWidget(createVfoPanel());
     operateLayout->addWidget(createBandModeRow());
     operateLayout->addWidget(createOperatePanels());
+    operateLayout->addWidget(createKeyerRow());   // just above the tabs
     operateLayout->addStretch();
 
     auto *central = new QWidget;
@@ -292,6 +295,15 @@ MainWindow::MainWindow(QWidget *parent)
     m_mini = new MiniWindow(kVfoAPointSize, this);
     m_meters = {m_sMeter, m_mini->meter()};
     m_radioControls << m_mini->radioControls();
+    // Ctrl+1 to Ctrl+6 (Cmd on macOS), in whichever window is in use. No
+    // repeat: a held key would stop the message it just started.
+    for (QWidget *window : {static_cast<QWidget *>(this), static_cast<QWidget *>(m_mini)}) {
+        for (int i = 0; i < KeyerPanel::kButtons; ++i) {
+            auto *shortcut = new QShortcut(QKeyCombination(Qt::CTRL, Qt::Key(Qt::Key_1 + i)), window);
+            shortcut->setAutoRepeat(false);
+            connect(shortcut, &QShortcut::activated, this, [this, i] { m_keyerPanel->activate(i); });
+        }
+    }
     connect(m_mini, &MiniWindow::fullModeRequested, this, [this] { setMiniMode(false); });
 
     // A slider's own minimum is just the knob, so a narrow window squeezed
@@ -434,6 +446,7 @@ MainWindow::MainWindow(QWidget *parent)
             m_cwSpectrumFailed = true;
             m_cwSpectrum->stop(message);
         }
+        m_voiceKeyer->audioFailed(message);
     });
     // Queued: by then it's settled whether the display is on the screen.
     connect(m_cwSpectrum, &CwSpectrum::shownChanged, this, &MainWindow::updateCwSpectrum, Qt::QueuedConnection);
@@ -764,6 +777,7 @@ void MainWindow::shutDown()
 {
     if (std::exchange(m_shutDown, true))
         return;
+    m_voiceKeyer->stop();
     m_tci.close();   // releases transmit if a TCI client keyed it
     m_radioAudio.drop(m_cwSpectrum);
     if (m_deepCwDecoder) {   // stops its thread before the app goes
@@ -1153,6 +1167,36 @@ QWidget *MainWindow::createOperatePanels()
     layout->addWidget(createFilterPanel(), 9);
     layout->addWidget(createTransmitPanel(), 9);
     return row;
+}
+
+QWidget *MainWindow::createKeyerRow()
+{
+    // Its key in the list of the radio audio's users; the keyer itself.
+    VoiceKeyer::Audio audio;
+    audio.hold = [this](QString *error) {
+        switch (holdRadioAudio(m_voiceKeyer.get(), error)) {
+        case AudioHold::Held:
+            return true;
+        case AudioHold::Asking:
+            *error = tr("Allow the microphone, which is how macOS sees the radio's audio, then press the button again.");
+            return false;
+        case AudioHold::Failed:
+            break;
+        }
+        return false;
+    };
+    audio.drop = [this] { m_radioAudio.drop(m_voiceKeyer.get()); };
+    audio.play = [this](const float *samples, qsizetype count) { m_radioAudio.play(samples, count); };
+    audio.clear = [this] { m_radioAudio.clearPlayback(); };
+    audio.queued = [this] { return m_radioAudio.queuedFrames(); };
+    m_voiceKeyer = std::make_unique<VoiceKeyer>(&m_radio, audio);
+    connect(m_voiceKeyer.get(), &VoiceKeyer::message, this, &MainWindow::showMessage);
+
+    m_keyerPanel = new KeyerPanel(&m_radio, m_voiceKeyer.get(),
+                                  QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+                                      + QStringLiteral("/voice"));
+    connect(m_keyerPanel, &KeyerPanel::message, this, &MainWindow::showMessage);
+    return m_keyerPanel;
 }
 
 QWidget *MainWindow::createReceivePanel()

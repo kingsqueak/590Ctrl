@@ -1,12 +1,12 @@
 #include "RadioAudio.h"
 
+#include "PcmFormat.h"
+
 #include <QAudioSink>
 #include <QAudioSource>
 #include <QMediaDevices>
 
 #include <algorithm>
-#include <cmath>
-#include <cstring>
 
 namespace ts590 {
 
@@ -33,23 +33,6 @@ QAudioDevice findDevice(const QList<QAudioDevice> &devices, const QByteArray &id
             return device;
     }
     return {};
-}
-
-// 48 kHz stereo if the device takes it, as the 590's codec does, 16-bit
-// before float. Otherwise the device's own format (on Windows the one set in
-// Sound settings, the only one it opens with), converted here.
-QAudioFormat formatFor(const QAudioDevice &device)
-{
-    QAudioFormat format;
-    format.setSampleRate(RadioAudio::kSampleRate);
-    format.setChannelCount(RadioAudio::kChannels);
-    for (const auto sampleFormat : {QAudioFormat::Int16, QAudioFormat::Float}) {
-        format.setSampleFormat(sampleFormat);
-        if (device.isFormatSupported(format))
-            return format;
-    }
-    const QAudioFormat preferred = device.preferredFormat();
-    return preferred.isValid() ? preferred : format;
 }
 
 QString describe(const QAudioFormat &format)
@@ -145,8 +128,8 @@ bool RadioAudio::start()
                       .arg(kCodecName);
         return false;
     }
-    m_inputFormat = formatFor(m_inputDevice);
-    m_outputFormat = formatFor(m_outputDevice);
+    m_inputFormat = workingFormat(m_inputDevice);
+    m_outputFormat = workingFormat(m_outputDevice);
 
     m_source = new QAudioSource(m_inputDevice, m_inputFormat, this);
     m_source->setBufferSize(bufferBytes(m_inputFormat, kInputBufferMs));
@@ -255,35 +238,15 @@ void RadioAudio::pumpOutput()
 {
     if (!m_out || m_playQueue.empty())
         return;
-    const int channels = m_outputFormat.channelCount();
-    const int frameBytes = m_outputFormat.bytesPerFrame();
-    const qsizetype frames = std::min<qsizetype>(m_sink->bytesFree() / frameBytes, qsizetype(m_playQueue.size()));
+    const qsizetype frames =
+        std::min<qsizetype>(m_sink->bytesFree() / m_outputFormat.bytesPerFrame(), qsizetype(m_playQueue.size()));
     if (frames <= 0)
         return;
-    QByteArray bytes(frames * frameBytes, Qt::Uninitialized);
-    char *p = bytes.data();
-    const QAudioFormat::SampleFormat sampleFormat = m_outputFormat.sampleFormat();
-    for (qsizetype f = 0; f < frames; ++f) {
-        const float v = std::clamp(m_playQueue.front(), -1.f, 1.f);
+    m_out->write(encodeMono(frames, m_outputFormat, [this] {
+        const float v = m_playQueue.front();
         m_playQueue.pop_front();
-        for (int c = 0; c < channels; ++c) {
-            if (sampleFormat == QAudioFormat::Int16) {
-                const qint16 s = qint16(std::lround(v * 32767.f));
-                std::memcpy(p, &s, sizeof s);
-                p += sizeof s;
-            } else if (sampleFormat == QAudioFormat::Int32) {
-                const qint32 s = qint32(std::llround(double(v) * 2147483647.0));
-                std::memcpy(p, &s, sizeof s);
-                p += sizeof s;
-            } else if (sampleFormat == QAudioFormat::UInt8) {
-                *p++ = char(quint8(std::lround(v * 127.f) + 128));
-            } else {
-                std::memcpy(p, &v, sizeof v);
-                p += sizeof v;
-            }
-        }
-    }
-    m_out->write(bytes);
+        return v;
+    }));
 }
 
 }   // namespace ts590

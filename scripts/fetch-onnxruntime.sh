@@ -48,7 +48,11 @@ curl -fsSL -o "$TMP/$NAME.$EXT" "https://github.com/microsoft/onnxruntime/releas
 # sha256sum on Linux and in Git Bash, shasum on macOS.
 if command -v sha256sum >/dev/null 2>&1; then SUM=sha256sum; else SUM="shasum -a 256"; fi
 [ "$($SUM "$TMP/$NAME.$EXT" | cut -c1-64)" = "$SHA256" ] || { echo "Checksum mismatch for $NAME.$EXT" >&2; exit 1; }
-if [ "$EXT" = zip ]; then
+if [ "$EXT" = zip ] && ! command -v unzip >/dev/null 2>&1; then
+    # GitHub's Windows runner has no unzip any more. Windows' own tar reads
+    # zip files; Git Bash's, which comes first in the path, doesn't.
+    "$(cygpath -u "$SYSTEMROOT")/System32/tar.exe" -xf "$(cygpath -m "$TMP/$NAME.zip")" -C "$(cygpath -m "$TMP")"
+elif [ "$EXT" = zip ]; then
     unzip -q "$TMP/$NAME.zip" -d "$TMP"
 else
     tar -xzf "$TMP/$NAME.tgz" -C "$TMP"
